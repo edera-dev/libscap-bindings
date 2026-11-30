@@ -8,6 +8,9 @@ use std::{
 };
 use tar::Archive;
 
+#[path = "build/syscall_table.rs"]
+mod syscall_table;
+
 const BPFTOOL_VERSION: &str = "7.6.0";
 const BPFTOOL_ARM64_SHA: &str = "b53ff306dc1d51d64f13a2b717f6ba5687a3613b87277ad0108464cf7b886cb7";
 const BPFTOOL_AMD64_SHA: &str = "51ffd3dd4f46fdc46736433a971e828dc70835c6b18ad20cabffd10abcf00358";
@@ -116,6 +119,12 @@ fn main() {
         libbpf_cc_shim = write_shim(&out_dir, "launcher-cc", launcher, "cc").ok();
     }
     patch_libbpf_build(&repo_dir, libbpf_cc_shim.as_deref(), is_musl && is_aarch64);
+
+    // libscap's native syscall number -> ppm_sc_code tables, one per architecture. Checked
+    // in like enums.rs/consts.rs so builds without `full_bindings` get them too.
+    let syscall_table = syscall_table::generate(&repo_dir.join("driver"), LIBSCAP_CHECKOUT_SHA)
+        .expect("Couldn't generate the syscall table");
+    fs::write("src/syscall_table.rs", syscall_table).expect("Couldn't write src/syscall_table.rs");
 
     let mut cmake_config = cmake::Config::new(&repo_dir);
     cmake_config
