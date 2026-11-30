@@ -60,7 +60,7 @@ jobs:
 
       # cargo publish refuses a package whose build.rs rewrites these
       - name: check checked-in bindings are current
-        run: git diff --exit-code -- src/consts.rs src/enums.rs
+        run: git diff --exit-code -- src/consts.rs src/enums.rs src/syscall_table.rs
 
   clippy:
     runs-on: ubuntu-latest
