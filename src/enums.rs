@@ -920,24 +920,50 @@ pub enum ppm_sc_code {
     PPM_SC_RSEQ_SLICE_YIELD = 453,
     PPM_SC_MAX = 454,
 }
-#[repr(u32)]
-#[non_exhaustive]
-#[derive(Debug, Copy, Clone, Hash, PartialEq, Eq, EnumIter, FromRepr, Display)]
-pub enum ppm_event_flags {
-    EF_NONE = 0,
-    EF_CREATES_FD = 1,
-    EF_DESTROYS_FD = 2,
-    EF_USES_FD = 4,
-    EF_READS_FROM_FD = 8,
-    EF_WRITES_TO_FD = 16,
-    EF_MODIFIES_STATE = 32,
-    EF_UNUSED = 64,
-    EF_WAITS = 128,
-    EF_SKIPPARSERESET = 256,
-    EF_OLD_VERSION = 512,
-    EF_LARGE_PAYLOAD = 2048,
-    EF_CONVERTER_MANAGED = 4096,
+impl ppm_event_flags {
+    pub const EF_NONE: ppm_event_flags = ppm_event_flags(0);
+    pub const EF_CREATES_FD: ppm_event_flags = ppm_event_flags(1);
+    pub const EF_DESTROYS_FD: ppm_event_flags = ppm_event_flags(2);
+    pub const EF_USES_FD: ppm_event_flags = ppm_event_flags(4);
+    pub const EF_READS_FROM_FD: ppm_event_flags = ppm_event_flags(8);
+    pub const EF_WRITES_TO_FD: ppm_event_flags = ppm_event_flags(16);
+    pub const EF_MODIFIES_STATE: ppm_event_flags = ppm_event_flags(32);
+    pub const EF_UNUSED: ppm_event_flags = ppm_event_flags(64);
+    pub const EF_WAITS: ppm_event_flags = ppm_event_flags(128);
+    pub const EF_SKIPPARSERESET: ppm_event_flags = ppm_event_flags(256);
+    pub const EF_OLD_VERSION: ppm_event_flags = ppm_event_flags(512);
+    pub const EF_LARGE_PAYLOAD: ppm_event_flags = ppm_event_flags(2048);
+    pub const EF_CONVERTER_MANAGED: ppm_event_flags = ppm_event_flags(4096);
 }
+impl ::std::ops::BitOr<ppm_event_flags> for ppm_event_flags {
+    type Output = Self;
+    #[inline]
+    fn bitor(self, other: Self) -> Self {
+        ppm_event_flags(self.0 | other.0)
+    }
+}
+impl ::std::ops::BitOrAssign for ppm_event_flags {
+    #[inline]
+    fn bitor_assign(&mut self, rhs: ppm_event_flags) {
+        self.0 |= rhs.0;
+    }
+}
+impl ::std::ops::BitAnd<ppm_event_flags> for ppm_event_flags {
+    type Output = Self;
+    #[inline]
+    fn bitand(self, other: Self) -> Self {
+        ppm_event_flags(self.0 & other.0)
+    }
+}
+impl ::std::ops::BitAndAssign for ppm_event_flags {
+    #[inline]
+    fn bitand_assign(&mut self, rhs: ppm_event_flags) {
+        self.0 &= rhs.0;
+    }
+}
+#[repr(transparent)]
+#[derive(Debug, Copy, Clone, Hash, PartialEq, Eq)]
+pub struct ppm_event_flags(pub ::std::os::raw::c_uint);
 #[repr(u32)]
 #[non_exhaustive]
 #[derive(Debug, Copy, Clone, Hash, PartialEq, Eq, EnumIter, FromRepr, Display)]
