@@ -211,12 +211,20 @@ fn main() {
     println!("cargo:rustc-link-lib=static=elf");
     println!("cargo:rustc-link-lib=static=z");
 
+    // C enums that are bit sets (e.g. `EC_FILE | EC_SYSCALL`), not single values. As Rust
+    // enums a combined value is not a valid variant, so bindgen makes them bitfield newtypes
+    // (`struct X(pub u32)` with associated consts and `BitOr`/`BitAnd`).
+    const BITFIELD_ENUMS: &[&str] = &["ppm_event_category", "ppm_event_flags"];
+
     #[derive(Debug)]
     struct StrumMacroMungeCallback;
 
     impl bindgen::callbacks::ParseCallbacks for StrumMacroMungeCallback {
         fn add_derives(&self, info: &bindgen::callbacks::DeriveInfo<'_>) -> Vec<String> {
-            if info.kind == bindgen::callbacks::TypeKind::Enum {
+            // strum's derives only support Rust enums, not the bitfield newtypes.
+            if info.kind == bindgen::callbacks::TypeKind::Enum
+                && !BITFIELD_ENUMS.contains(&info.name)
+            {
                 vec!["EnumIter".into(), "FromRepr".into(), "Display".into()]
             } else {
                 vec![]
@@ -244,6 +252,7 @@ fn main() {
             .default_enum_style(bindgen::EnumVariation::Rust {
                 non_exhaustive: true,
             })
+            .bitfield_enum(BITFIELD_ENUMS.join("|"))
             .vtable_generation(true)
             .generate_pure_virtual_functions(true)
             .generate_comments(true)
