@@ -10,7 +10,7 @@ This crate needs build tools and build libraries sufficient to compile Falco's `
 
 Since quite often you don't need the *full* bindings when you take this crate as a dep, and don't wish to incur the build and local dependency cost for building all of Falco's `libscap`, this crate exposes the `full_bindings` feature flag, which is enabled by default.
 
-If that feature flag is **disabled**, only the simple types (enums, consts) will be emitted and exported, using previously-generated and checked versions in `src`, (namely [`src/enums.rs`](./src/enums.rs) and [`src/consts.rs`](./src/consts.rs)) so no C build is necessary for anything that only needs the simple types:
+If that feature flag is **disabled**, only the simple types (enums, consts) will be emitted and exported, using previously-generated and checked versions in `src`, (namely [`src/enums.rs`](./src/enums.rs), [`src/consts.rs`](./src/consts.rs) and [`src/syscall_table.rs`](./src/syscall_table.rs)) so no C build is necessary for anything that only needs the simple types:
 
 ``` toml
 libscap-bindings = { version = 0.0.1, default-features = false }
@@ -21,6 +21,18 @@ If that feature flag is **enabled** (as it is by default), the upstream libscap 
 ``` toml
 libscap-bindings = { version = 0.0.1, features = ["full_bindings"]}
 ```
+
+## Native syscall numbers
+
+`syscall_table` maps a native syscall number to its `ppm_sc_code`, exactly as libscap does (`g_syscall_table`, `scap_native_id_to_ppm_sc`), with one table per architecture libscap supports. Use it to read Falco's `interesting_syscalls_table_64bit` map, which is indexed by native syscall number:
+
+``` rust
+use libscap_bindings::syscall_table::native_id_to_ppm_sc;
+
+let code = native_id_to_ppm_sc(257); // Some(PPM_SC_OPENAT) on x86_64
+```
+
+The tables are generated from libscap's `driver/syscall_table.c` and `driver/syscall_compat_<arch>.h` by [`build/syscall_table.rs`](./build/syscall_table.rs), no C compiler needed, and are available without `full_bindings`.
 
 ## Offline / hermetic builds
 
